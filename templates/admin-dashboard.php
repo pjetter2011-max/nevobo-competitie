@@ -18,6 +18,7 @@ defined( 'ABSPATH' ) || exit;
 			class="button button-primary"
 			href="<?php echo esc_url( $data['settings_url'] ); ?>"
 		>
+			<span class="dashicons dashicons-admin-settings" aria-hidden="true"></span>
 			<?php esc_html_e( 'Instellingen openen', 'nevobo-competitie' ); ?>
 		</a>
 	</div>
@@ -25,7 +26,10 @@ defined( 'ABSPATH' ) || exit;
 	<?php include NVCMP_PLUGIN_DIR . 'templates/partials/cards.php'; ?>
 
 	<section class="nvcmp-panel">
-		<h2><?php esc_html_e( 'Systeeminformatie', 'nevobo-competitie' ); ?></h2>
+		<div class="nvcmp-section-heading">
+			<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
+			<h2><?php esc_html_e( 'Systeeminformatie', 'nevobo-competitie' ); ?></h2>
+		</div>
 
 		<table class="widefat striped nvcmp-system-table">
 			<tbody>

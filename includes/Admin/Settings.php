@@ -54,9 +54,18 @@ final class Settings {
 	/**
 	 * Geeft de opgeslagen instellingen terug.
 	 *
+	 * Met $fresh wordt de WordPress-optiecache eerst geleegd,
+	 * zodat een statusweergave altijd de actuele opgeslagen
+	 * waarden gebruikt.
+	 *
+	 * @param bool $fresh Actuele waarde rechtstreeks opnieuw ophalen.
 	 * @return array<string, mixed>
 	 */
-	public function get_settings(): array {
+	public function get_settings( bool $fresh = false ): array {
+		if ( $fresh ) {
+			wp_cache_delete( self::OPTION_NAME, 'options' );
+		}
+
 		$settings = get_option( self::OPTION_NAME, self::get_defaults() );
 
 		if ( ! is_array( $settings ) ) {

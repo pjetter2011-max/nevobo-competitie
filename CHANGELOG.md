@@ -4,6 +4,27 @@ Alle belangrijke wijzigingen aan Nevobo Competitie worden in dit bestand vastgel
 
 Het project gebruikt versienummers volgens Semantic Versioning.
 
+## [0.3.1-alpha] - 2026-07-26
+
+### Opgelost
+
+- Het statusblok op de instellingenpagina toont nu direct de actuele opgeslagen verenigingsnaam.
+- Het statusblok toont nu direct de actuele opgeslagen verenigingscode.
+- Het dashboard toont nu `Klaar voor feedkoppeling` zodra een verenigingscode is opgeslagen.
+- De opgeslagen instellingen worden voor statusweergaven opnieuw uit de WordPress-optieopslag opgehaald.
+- Mailchimp for WordPress-meldingen worden gericht verborgen op de beheerpagina’s van Nevobo Competitie.
+- WordPress core notices en meldingen van Nevobo Competitie blijven zichtbaar.
+
+### Verbeterd
+
+- Professionelere pluginheader.
+- Duidelijke versiebadge.
+- Visuele statusbadges.
+- Dashicons in kaarten en sectiekoppen.
+- Verbeterde typografie, spacing en kaartopmaak.
+- Verbeterde responsive weergave.
+- Gelijke visuele stijl voor Dashboard en Instellingen.
+
 ## [0.3.0-alpha] - 2026-07-26
 
 ### Toegevoegd

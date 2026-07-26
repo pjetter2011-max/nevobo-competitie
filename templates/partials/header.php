@@ -9,15 +9,23 @@ defined( 'ABSPATH' ) || exit;
 ?>
 
 <header class="nvcmp-header">
-	<div>
-		<h1><?php esc_html_e( 'Nevobo Competitie', 'nevobo-competitie' ); ?></h1>
+	<div class="nvcmp-header-identity">
+		<div class="nvcmp-header-icon" aria-hidden="true">
+			<span class="dashicons dashicons-groups"></span>
+		</div>
 
-		<p>
-			<?php esc_html_e(
-				'Open-source WordPress-plugin voor Nederlandse volleybalcompetitiegegevens.',
-				'nevobo-competitie'
-			); ?>
-		</p>
+		<div>
+			<h1><?php esc_html_e( 'Nevobo Competitie', 'nevobo-competitie' ); ?></h1>
+
+			<p>
+				<?php
+				esc_html_e(
+					'Open-source WordPress-plugin voor Nederlandse volleybalcompetitiegegevens.',
+					'nevobo-competitie'
+				);
+				?>
+			</p>
+		</div>
 	</div>
 
 	<span class="nvcmp-version">
