@@ -1,41 +1,101 @@
 # Changelog
 
-Alle belangrijke wijzigingen aan Nevobo Competitie worden in dit bestand vastgelegd.
+Alle belangrijke wijzigingen aan **Nevobo Competitie** worden in dit bestand vastgelegd.
 
-Het project gebruikt versienummers volgens Semantic Versioning.
+Dit project volgt de principes van **Keep a Changelog** en gebruikt **Semantic Versioning**.
+
+---
+
+## [Onuitgebracht]
+
+### Toegevoegd
+
+- Nog geen wijzigingen.
+
+### Gewijzigd
+
+- Nog geen wijzigingen.
+
+### Opgelost
+
+- Nog geen wijzigingen.
+
+---
+
+## [0.4.0-alpha] - 2026-07-29
+
+### Toegevoegd
+
+- Eerste werkende frontend-shortcode `[nevobo_programma]`.
+- `ProgrammaShortcode` als controller voor de programmaweergave.
+- `ProgrammaRenderer` voor de scheiding tussen logica en presentatie.
+- Integratie van `TemplateLoader` voor frontendtemplates.
+- Template `templates/programma-table.php`.
+- Definitief domeinmodel `CompetitionMatch`.
+- Uitbreiding van `CompetitionRepository` met filters op:
+  - team;
+  - competitie;
+  - poule;
+  - locatie;
+  - eerstvolgende wedstrijden.
+
+### Gewijzigd
+
+- Pluginarchitectuur voorbereid op renderers en templates.
+- RSS-parser aangepast aan de huidige Nevobo RSS-feed.
+- Plugin-bootstrap uitgebreid voor de nieuwe programma-shortcode.
+- Developer Test aangepast aan de vernieuwde repositorystructuur.
+
+### Opgelost
+
+- Wedstrijddatum wordt correct uit de RSS-feed gelezen.
+- Compatibiliteit met de actuele Nevobo RSS-feed hersteld.
+- Diverse parserproblemen opgelost.
+- Fatale fout bij registratie van shortcodes opgelost.
+- De shortcode `[nevobo_programma]` werkt stabiel.
+
+### Intern
+
+- `TemplateLoader` is de standaard voor frontend-rendering.
+- Basis gelegd voor `StandingsRenderer`.
+- Basis gelegd voor `ResultsRenderer`.
+
+---
 
 ## [0.3.1-alpha] - 2026-07-26
 
 ### Opgelost
 
-- Het statusblok op de instellingenpagina toont nu direct de actuele opgeslagen verenigingsnaam.
-- Het statusblok toont nu direct de actuele opgeslagen verenigingscode.
-- Het dashboard toont nu `Klaar voor feedkoppeling` zodra een verenigingscode is opgeslagen.
-- De opgeslagen instellingen worden voor statusweergaven opnieuw uit de WordPress-optieopslag opgehaald.
-- Mailchimp for WordPress-meldingen worden gericht verborgen op de beheerpagina’s van Nevobo Competitie.
-- WordPress core notices en meldingen van Nevobo Competitie blijven zichtbaar.
+- Statusblok toont direct de actuele verenigingsnaam.
+- Statusblok toont direct de actuele verenigingscode.
+- Dashboard toont **Klaar voor feedkoppeling** zodra een verenigingscode is opgeslagen.
+- Statusinformatie wordt opnieuw uit de WordPress-optieopslag gelezen.
+- Mailchimp for WordPress-meldingen worden verborgen op beheerpagina's van Nevobo Competitie.
+- WordPress core-notices en pluginmeldingen blijven zichtbaar.
 
 ### Verbeterd
 
 - Professionelere pluginheader.
 - Duidelijke versiebadge.
 - Visuele statusbadges.
-- Dashicons in kaarten en sectiekoppen.
-- Verbeterde typografie, spacing en kaartopmaak.
+- Verbeterde typografie en kaartopmaak.
 - Verbeterde responsive weergave.
-- Gelijke visuele stijl voor Dashboard en Instellingen.
+- Consistente stijl voor Dashboard en Instellingen.
+
+---
 
 ## [0.3.0-alpha] - 2026-07-26
 
 ### Toegevoegd
 
-- Submenu's voor Dashboard en Instellingen.
+- Dashboard en Instellingen als submenu's.
 - Instellingenmodule op basis van de WordPress Settings API.
-- Instelling voor verenigingscode.
-- Instelling voor verenigingsnaam.
-- Instelling voor standaardregio.
-- Instelling voor cacheduur.
-- Instelling voor debugmodus.
+- Instellingen voor:
+  - verenigingscode;
+  - verenigingsnaam;
+  - standaardregio;
+  - cacheduur;
+  - debugmodus.
 - Validatie en sanitization van alle instellingen.
 - Beveiliging met WordPress-capabilities en Settings API-nonces.
 - Afzonderlijke controller voor de instellingenpagina.
@@ -45,18 +105,20 @@ Het project gebruikt versienummers volgens Semantic Versioning.
 
 ### Gewijzigd
 
-- Pluginversie verhoogd naar 0.3.0-alpha.
+- Pluginversie verhoogd naar `0.3.0-alpha`.
 - Centrale pluginclass uitgebreid met instellingenservices.
 - Adminmenu uitgebreid met submenu's.
 - Dashboardstatus gekoppeld aan de opgeslagen verenigingscode.
-- Beheer-CSS uitgebreid voor de instellingenpagina.
+- Beheer-CSS uitgebreid.
 
 ### Beveiliging
 
-- Instellingen kunnen alleen worden gewijzigd door gebruikers met `manage_options`.
-- Invoer wordt gevalideerd en gesanitized voordat deze wordt opgeslagen.
+- Alleen gebruikers met `manage_options` kunnen instellingen wijzigen.
+- Invoer wordt gevalideerd en gesanitized.
 - Uitvoer wordt contextafhankelijk ge-escaped.
 - De Settings API verzorgt de beveiligde formulierverwerking.
+
+---
 
 ## [0.2.0-alpha] - 2026-07-26
 
@@ -68,6 +130,8 @@ Het project gebruikt versienummers volgens Semantic Versioning.
 - Conditioneel geladen beheer-CSS.
 - GitHub-projectlink.
 - Onafhankelijkheidsverklaring.
+
+---
 
 ## [0.1.0-alpha] - 2026-07-26
 

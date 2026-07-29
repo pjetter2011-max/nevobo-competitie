@@ -1,89 +1,49 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Shortcode voor het tonen van Nevobo-standen.
- *
- * Gebruik:
- * [nevobo_stand poule="/competitie/poules/..."]
- *
- * @package NevoboCompetitie
- * @since 1.2.0
- */
-
 namespace NevoboCompetitie\Shortcodes;
 
 defined('ABSPATH') || exit;
 
-use NevoboCompetitie\Repository\StandingsRepository;
+use NevoboCompetitie\Repository\CompetitionRepository;
+use NevoboCompetitie\Rendering\StandingsRenderer;
 
+/**
+ * Shortcode: [nevobo_standen]
+ */
 final class StandingsShortcode
 {
-    private StandingsRepository $repository;
+    public const TAG = 'nevobo_standen';
 
-    public function __construct(?StandingsRepository $repository = null)
+    public function register(): void
     {
-        $this->repository = $repository ?? new StandingsRepository();
-
-        add_shortcode('nevobo_stand', [$this, 'render']);
+        add_shortcode(self::TAG, [$this, 'render']);
     }
 
-    /**
-     * Render de stand.
-     *
-     * @param array<string,string> $atts
-     */
-    public function render(array $atts = []): string
+    public function render(): string
     {
-        $atts = shortcode_atts(
-            [
-                'poule' => '',
-            ],
-            $atts,
-            'nevobo_stand'
-        );
+        $repository = new CompetitionRepository();
+        $rows = $repository->findStandings();
 
-        if ($atts['poule'] === '') {
-            return '<p><strong>Nevobo Competitie:</strong> attribuut "poule" ontbreekt.</p>';
+        if (is_wp_error($rows)) {
+            return (new \NevoboCompetitie\Rendering\NoticeRenderer())->error(
+                'Stand kon niet worden geladen',
+                $rows->get_error_message()
+            );
         }
 
-        $standings = $this->repository->findByPool($atts['poule']);
-
-        if (is_wp_error($standings)) {
-            return '<p>' . esc_html($standings->get_error_message()) . '</p>';
-        }
-
-        if (empty($standings)) {
-            return '<p>Geen stand gevonden.</p>';
-        }
+        $renderer = new StandingsRenderer();
 
         ob_start();
-        ?>
-<table class="nevobo-standings">
-    <thead>
-    <tr>
-        <th>#</th>
-        <th>Team</th>
-        <th>G</th>
-        <th>P</th>
-        <th>SV</th>
-        <th>ST</th>
-    </tr>
-    </thead>
-    <tbody>
-    <?php foreach ($standings as $standing) : ?>
-        <tr>
-            <td><?php echo esc_html((string) $standing->getPosition()); ?></td>
-            <td><?php echo esc_html($standing->getTeam()); ?></td>
-            <td><?php echo esc_html((string) $standing->getPlayed()); ?></td>
-            <td><?php echo esc_html((string) $standing->getPoints()); ?></td>
-            <td><?php echo esc_html((string) $standing->getSetsFor()); ?></td>
-            <td><?php echo esc_html((string) $standing->getSetsAgainst()); ?></td>
-        </tr>
-    <?php endforeach; ?>
-    </tbody>
-</table>
-<?php
+
+        $template = plugin_dir_path(dirname(__DIR__, 2)) . 'templates/standings-table.php';
+
+        if (file_exists($template)) {
+            require $template;
+        } else {
+            echo $renderer->render($rows);
+        }
+
         return (string) ob_get_clean();
     }
 }

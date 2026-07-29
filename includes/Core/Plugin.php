@@ -8,19 +8,21 @@ defined('ABSPATH') || exit;
 use NevoboCompetitie\Admin\Settings;
 use NevoboCompetitie\Admin\SettingsPage;
 use NevoboCompetitie\Shortcodes\DeveloperShortcode;
+use NevoboCompetitie\Shortcodes\DeveloperApiTestShortcode;
 use NevoboCompetitie\Shortcodes\ProgrammaShortcode;
 use NevoboCompetitie\Shortcodes\StandingsShortcode;
+use NevoboCompetitie\Shortcodes\UitslagenShortcode;
+
 
 /**
  * Centrale plugin bootstrap.
  *
- * Version: 1.3.2
+ * Version: 1.3.3
  *
  * Changelog:
- * - ProgrammaShortcode geregistreerd.
- * - StandingsShortcode registreert nu ook de shortcode.
- * - DeveloperShortcode alleen bij WP_DEBUG.
- * - Settings en SettingsPage blijven ongewijzigd.
+ * - Frontend CSS automatisch geladen.
+ * - Programma-, Uitslagen- en Standings-shortcodes geregistreerd.
+ * - Developer-shortcode alleen in WP_DEBUG.
  */
 final class Plugin
 {
@@ -36,12 +38,13 @@ final class Plugin
     public function register(): void
     {
         $this->registerAdmin();
+        $this->registerAssets();
         $this->registerShortcodes();
     }
 
     private function registerAdmin(): void
     {
-        if (! is_admin()) {
+        if (!is_admin()) {
             return;
         }
 
@@ -49,12 +52,30 @@ final class Plugin
         $this->settingsPage->register();
     }
 
+    private function registerAssets(): void
+    {
+        add_action('wp_enqueue_scripts', [$this, 'enqueueFrontendAssets']);
+    }
+
+    public function enqueueFrontendAssets(): void
+    {
+        wp_enqueue_style(
+            'nevobo-competitie-frontend',
+            plugin_dir_url(dirname(__DIR__)) . 'assets/css/frontend.css',
+            [],
+            defined('NEVOBO_COMPETITIE_VERSION')
+                ? NEVOBO_COMPETITIE_VERSION
+                : '1.3.3'
+        );
+    }
+
     private function registerShortcodes(): void
     {
         (new ProgrammaShortcode())->register();
+        (new UitslagenShortcode())->register();
+        (new StandingsShortcode())->register();
+        (new DeveloperApiTestShortcode())->register();
 
-        new StandingsShortcode();
-        
         if (defined('WP_DEBUG') && WP_DEBUG) {
             (new DeveloperShortcode())->register();
         }

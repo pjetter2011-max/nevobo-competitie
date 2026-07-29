@@ -3,8 +3,8 @@
  * Plugin Name:       Nevobo Competitie
  * Plugin URI:        https://github.com/pjetter2011-max/nevobo-competitie
  * Description:       Toont officiële Nederlandse volleybalcompetitiegegevens binnen WordPress.
- * Version:           0.3.2-alpha
- * Requires at least: 6.0
+ * Version:           0.4.0-alpha
+ * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Nevobo Competitie Contributors
  * License:           GPL-2.0-or-later
@@ -23,7 +23,7 @@ defined('ABSPATH') || exit;
 |--------------------------------------------------------------------------
 */
 
-define('NVCMP_VERSION', '0.3.2-alpha');
+define('NVCMP_VERSION', '0.4.0-alpha');
 define('NVCMP_PLUGIN_FILE', __FILE__);
 define('NVCMP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('NVCMP_PLUGIN_URL', plugin_dir_url(__FILE__));
