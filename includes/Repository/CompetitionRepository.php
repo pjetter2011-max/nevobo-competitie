@@ -17,12 +17,12 @@ defined('ABSPATH') || exit;
 /**
  * CompetitionRepository
  *
- * Version: 1.2.0
+ * Version: 1.3.0
  *
  * Changelog:
- * - Uitgebreide foutlogging per RSS-item.
- * - Eerste fout wordt als WP_Error teruggegeven.
- * - Beter bruikbaar voor de Developer Test.
+ * - findByVenue() toegevoegd.
+ * - Consistente filtermethoden.
+ * - Bestaande functionaliteit behouden.
  */
 final class CompetitionRepository
 {
@@ -102,6 +102,12 @@ final class CompetitionRepository
     }
 
     /** @return array<CompetitionMatch>|WP_Error */
+    public function findByVenue(string $venue)
+    {
+        return $this->filter('getVenue', $venue);
+    }
+
+    /** @return array<CompetitionMatch>|WP_Error */
     public function findBetweenDates(DateTimeInterface $from, DateTimeInterface $to)
     {
         $matches = $this->findProgramma();
@@ -116,7 +122,7 @@ final class CompetitionRepository
         ));
     }
 
-    /** @param array|\WP_Error $items
+    /** @param array|WP_Error $items
      * @return array<CompetitionMatch>|WP_Error
      */
     private function convert($items)
@@ -175,7 +181,10 @@ final class CompetitionRepository
         return array_values(array_filter(
             $matches,
             static fn(CompetitionMatch $m): bool =>
-                str_contains(mb_strtolower((string)$m->{$getter}()), $value)
+                str_contains(
+                    mb_strtolower((string) $m->{$getter}()),
+                    $value
+                )
         ));
     }
 }

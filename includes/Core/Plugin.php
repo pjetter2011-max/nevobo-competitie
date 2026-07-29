@@ -14,11 +14,13 @@ use NevoboCompetitie\Shortcodes\StandingsShortcode;
 /**
  * Centrale plugin bootstrap.
  *
- * Version: 1.3.1
+ * Version: 1.3.2
  *
  * Changelog:
- * - SettingsPage wordt geregistreerd.
- * - Admin-menu wordt weer geladen.
+ * - ProgrammaShortcode geregistreerd.
+ * - StandingsShortcode registreert nu ook de shortcode.
+ * - DeveloperShortcode alleen bij WP_DEBUG.
+ * - Settings en SettingsPage blijven ongewijzigd.
  */
 final class Plugin
 {
@@ -39,7 +41,7 @@ final class Plugin
 
     private function registerAdmin(): void
     {
-        if (!is_admin()) {
+        if (! is_admin()) {
             return;
         }
 
@@ -52,7 +54,7 @@ final class Plugin
         (new ProgrammaShortcode())->register();
 
         new StandingsShortcode();
-
+        
         if (defined('WP_DEBUG') && WP_DEBUG) {
             (new DeveloperShortcode())->register();
         }
