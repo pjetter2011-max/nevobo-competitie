@@ -9,6 +9,8 @@ use NevoboCompetitie\Factory\MatchFactory;
 use NevoboCompetitie\Feed\FeedService;
 use NevoboCompetitie\Feed\FeedUrlBuilder;
 use NevoboCompetitie\Parser\DescriptionParser;
+use NevoboCompetitie\Admin\Settings;
+use NevoboCompetitie\Services\CompetitionDiscoveryService;
 use Throwable;
 use WP_Error;
 
@@ -120,6 +122,29 @@ final class CompetitionRepository
             static fn(CompetitionMatch $m): bool =>
                 $m->getDateTime() >= $from && $m->getDateTime() <= $to
         ));
+    }
+
+
+    /**
+     * Haal de stand op voor het ingestelde standaardteam.
+     *
+     * @return array|WP_Error
+     */
+    public function findStandings()
+    {
+        $settings = get_option(Settings::OPTION_NAME, []);
+        $teamPath = trim((string)($settings['default_team'] ?? ''));
+
+        if ($teamPath === '') {
+            return new WP_Error(
+                'nevobo_default_team_missing',
+                'Er is geen standaardteam ingesteld.'
+            );
+        }
+
+        $discovery = new CompetitionDiscoveryService();
+
+        return $discovery->discoverStandings($teamPath);
     }
 
     /** @param array|WP_Error $items

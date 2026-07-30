@@ -130,6 +130,14 @@ final class Settings {
 		);
 
 		add_settings_field(
+			'nvcmp_default_team',
+			__( 'Standaardteam', 'nevobo-competitie' ),
+			array( $this, 'render_default_team_field' ),
+			self::PAGE_SLUG,
+			'nvcmp_general_settings'
+		);
+
+		add_settings_field(
 			'nvcmp_debug_mode',
 			__( 'Debugmodus', 'nevobo-competitie' ),
 			array( $this, 'render_debug_mode_field' ),
@@ -228,6 +236,12 @@ final class Settings {
 				'error'
 			);
 		}
+
+		$default_team = isset( $input['default_team'] )
+			? sanitize_text_field( wp_unslash( (string) $input['default_team'] ) )
+			: '';
+
+		$sanitized['default_team'] = substr( $default_team, 0, 120 );
 
 		$sanitized['cache_duration'] = $cache_duration;
 		$sanitized['debug_mode']     = ! empty( $input['debug_mode'] ) ? 1 : 0;
@@ -373,6 +387,27 @@ final class Settings {
 				'nevobo-competitie'
 			);
 			?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Toont het veld voor het standaardteam.
+	 */
+	public function render_default_team_field(): void {
+		$settings = $this->get_settings();
+		?>
+		<input
+			id="nvcmp-default-team"
+			name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_team]"
+			type="text"
+			class="regular-text"
+			maxlength="120"
+			value="<?php echo esc_attr( $settings['default_team'] ); ?>"
+			placeholder="Flash HS 1"
+		/>
+		<p class="description">
+			<?php esc_html_e( 'Standaardteam voor programma, uitslagen en standen. Kan later per shortcode worden overschreven.', 'nevobo-competitie' ); ?>
 		</p>
 		<?php
 	}
