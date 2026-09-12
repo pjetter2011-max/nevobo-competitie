@@ -3,7 +3,7 @@
  * Plugin Name:       Nevobo Competitie
  * Plugin URI:        https://github.com/pjetter2011-max/nevobo-competitie
  * Description:       Toont officiële Nederlandse volleybalcompetitiegegevens binnen WordPress.
- * Version:           0.4.0-alpha
+ * Version:           1.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Nevobo Competitie Contributors
@@ -23,7 +23,7 @@ defined('ABSPATH') || exit;
 |--------------------------------------------------------------------------
 */
 
-define('NVCMP_VERSION', '0.4.0-alpha');
+define('NVCMP_VERSION', '1.0.0');
 define('NVCMP_PLUGIN_FILE', __FILE__);
 define('NVCMP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('NVCMP_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -36,19 +36,21 @@ define('NVCMP_PLUGIN_URL', plugin_dir_url(__FILE__));
 
 spl_autoload_register(
     static function (string $class): void {
-
         $prefix = 'NevoboCompetitie\\';
 
         if (strncmp($class, $prefix, strlen($prefix)) !== 0) {
             return;
         }
 
-        $relativeClass = substr($class, strlen($prefix));
+        $relativeClass = substr(
+            $class,
+            strlen($prefix)
+        );
 
-        $file = NVCMP_PLUGIN_DIR .
-            'includes/' .
-            str_replace('\\', '/', $relativeClass) .
-            '.php';
+        $file = NVCMP_PLUGIN_DIR
+            . 'includes/'
+            . str_replace('\\', '/', $relativeClass)
+            . '.php';
 
         if (file_exists($file)) {
             require_once $file;
@@ -76,7 +78,10 @@ function nvcmp_start_plugin(): void
     $plugin->register();
 }
 
-add_action('plugins_loaded', 'nvcmp_start_plugin');
+add_action(
+    'plugins_loaded',
+    'nvcmp_start_plugin'
+);
 
 /*
 |--------------------------------------------------------------------------
@@ -86,7 +91,10 @@ add_action('plugins_loaded', 'nvcmp_start_plugin');
 
 function nvcmp_activate_plugin(): void
 {
-    update_option('nvcmp_version', NVCMP_VERSION);
+    update_option(
+        'nvcmp_version',
+        NVCMP_VERSION
+    );
 
     if (
         false === get_option(
@@ -103,4 +111,7 @@ function nvcmp_activate_plugin(): void
     }
 }
 
-register_activation_hook(__FILE__, 'nvcmp_activate_plugin');
+register_activation_hook(
+    __FILE__,
+    'nvcmp_activate_plugin'
+);

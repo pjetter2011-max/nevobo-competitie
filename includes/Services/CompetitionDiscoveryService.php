@@ -4,127 +4,215 @@ declare(strict_types=1);
 /**
  * CompetitionDiscoveryService
  *
- * Centrale service voor het automatisch bepalen van teams en poules.
+ * Bepaalt de reguliere competitiepoule en haalt de stand op.
  *
  * @package NevoboCompetitie
- * @since 1.2.0
+ * @version 1.0.0
  */
 
 namespace NevoboCompetitie\Services;
 
 defined('ABSPATH') || exit;
 
-use NevoboCompetitie\Repository\CompetitionTeamRepository;
 use NevoboCompetitie\Repository\StandingsRepository;
 use WP_Error;
 
 final class CompetitionDiscoveryService
 {
-    private CompetitionTeamRepository $teamRepository;
     private StandingsRepository $standingsRepository;
 
     public function __construct(
-        ?CompetitionTeamRepository $teamRepository = null,
         ?StandingsRepository $standingsRepository = null
     ) {
-        $this->teamRepository = $teamRepository ?? new CompetitionTeamRepository();
-        $this->standingsRepository = $standingsRepository ?? new StandingsRepository();
+        $this->standingsRepository = $standingsRepository
+            ?? new StandingsRepository();
     }
 
     /**
-     * Geeft alle gevonden teams terug.
+     * Haal de poule-indelingen op voor een team.
      *
-     * @return array|\WP_Error
+     * @return array|WP_Error
      */
-    public function discoverTeams()
+    private function discoverPool(string $teamPath)
     {
-        return $this->teamRepository->findTeams();
-    }
+        $teamPath = trim($teamPath);
 
-    /**
-     * Zoek een team op (gedeeltelijke) naam.
-     *
-     * @param string $teamName
-     * @return object|null
-     */
-    public function findTeam(string $teamName)
-    {
-        $teams = $this->discoverTeams();
-
-        if (is_wp_error($teams)) {
-            return null;
+        if ($teamPath === '') {
+            return new WP_Error(
+                'nevobo_team_path_missing',
+                'Er is geen geldig team-pad opgegeven.'
+            );
         }
 
-        $needle = mb_strtolower(trim($teamName));
-
-        foreach ($teams as $team) {
-            if (method_exists($team, 'getName')
-                && str_contains(mb_strtolower($team->getName()), $needle)
-            ) {
-                return $team;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Bouw het Nevobo team-pad op.
-     *
-     * Voorbeeld:
-     * /competitie/teams/ckl5f5f/dames/1
-     *
-     * @param string $clubCode
-     * @param string $categorie
-     * @param int    $teamNummer
-     */
-    public function buildTeamPath(
-        string $clubCode,
-        string $categorie,
-        int $teamNummer
-    ): string {
-        return sprintf(
-            '/competitie/teams/%s/%s/%d',
-            strtolower(trim($clubCode)),
-            strtolower(trim($categorie)),
-            $teamNummer
+        return $this->standingsRepository->findByTeam(
+            $teamPath
         );
     }
 
     /**
-     * Haal de poule-indeling op voor een team-pad.
+     * Geef de reguliere competitiestand terug voor een team.
      *
-     * @param string $teamPath
+     * Nevobo kan voor één team meerdere poules teruggeven,
+     * bijvoorbeeld een bekerpoule en een reguliere competitie.
+     *
      * @return array|WP_Error
-     */
-    public function discoverPool(string $teamPath)
-    {
-        return $this->standingsRepository->findPoolByTeam($teamPath);
-    }
-
-    /**
-     * Geef de stand terug op basis van een team-pad.
-     *
-     * @param string $teamPath
-     * @return array|\WP_Error
      */
     public function discoverStandings(string $teamPath)
     {
-        $poolData = $this->discoverPool($teamPath);
+        $poolData = $this->discoverPool(
+            $teamPath
+        );
 
         if (is_wp_error($poolData)) {
             return $poolData;
         }
 
-        if (empty($poolData[0]['poule'])) {
+        $members = $poolData['hydra:member'] ?? [];
+
+        if (!is_array($members) || $members === []) {
             return new WP_Error(
                 'nevobo_pool_not_found',
                 'Geen poule gevonden voor het opgegeven team.'
             );
         }
 
-        return $this->standingsRepository->findByPool(
-            (string) $poolData[0]['poule']
+        $selectedPool = '';
+
+        /*
+         * Eerst zoeken naar een reguliere seniorencompetitie.
+         */
+        foreach ($members as $member) {
+            if (!is_array($member)) {
+                continue;
+            }
+
+            $pool = trim(
+                (string) ($member['poule'] ?? '')
+            );
+
+            if ($pool === '') {
+                continue;
+            }
+
+            if (
+                str_contains(
+                    $pool,
+                    '/competitie-seniorencompetitie-'
+                )
+                &&
+                !str_contains(
+                    $pool,
+                    '/bekertoernooi-'
+                )
+            ) {
+                $selectedPool = $pool;
+                break;
+            }
+        }
+
+        /*
+         * Fallback:
+         * kies een poule die geen bekertoernooi is.
+         */
+        if ($selectedPool === '') {
+            foreach ($members as $member) {
+                if (!is_array($member)) {
+                    continue;
+                }
+
+                $pool = trim(
+                    (string) ($member['poule'] ?? '')
+                );
+
+                if (
+                    $pool !== ''
+                    &&
+                    !str_contains(
+                        $pool,
+                        '/bekertoernooi-'
+                    )
+                ) {
+                    $selectedPool = $pool;
+                    break;
+                }
+            }
+        }
+
+        /*
+         * Laatste fallback:
+         * kies de eerste geldige poule.
+         */
+        if ($selectedPool === '') {
+            foreach ($members as $member) {
+                if (!is_array($member)) {
+                    continue;
+                }
+
+                $pool = trim(
+                    (string) ($member['poule'] ?? '')
+                );
+
+                if ($pool !== '') {
+                    $selectedPool = $pool;
+                    break;
+                }
+            }
+        }
+
+        if ($selectedPool === '') {
+            return new WP_Error(
+                'nevobo_pool_not_found',
+                'Geen geldige competitiepoule gevonden.'
+            );
+        }
+
+        $standingsData = $this->standingsRepository->findByPool(
+            $selectedPool
         );
+
+        if (is_wp_error($standingsData)) {
+            return $standingsData;
+        }
+
+        $standings = $standingsData['hydra:member'] ?? [];
+
+        if (!is_array($standings)) {
+            return new WP_Error(
+                'nevobo_standings_invalid',
+                'De standgegevens van Nevobo hebben een onverwacht formaat.'
+            );
+        }
+
+        if ($standings === []) {
+            return [];
+        }
+
+        /*
+         * Sorteer op positie.
+         * Voor de start van de competitie kan positie nog 0 zijn.
+         */
+        usort(
+            $standings,
+            static function (array $a, array $b): int {
+                $positionA = (int) ($a['positie'] ?? 0);
+                $positionB = (int) ($b['positie'] ?? 0);
+
+                if ($positionA === $positionB) {
+                    return 0;
+                }
+
+                if ($positionA === 0) {
+                    return 1;
+                }
+
+                if ($positionB === 0) {
+                    return -1;
+                }
+
+                return $positionA <=> $positionB;
+            }
+        );
+
+        return $standings;
     }
 }

@@ -38,6 +38,19 @@ final class UitslagenShortcode
      */
     public function render(array $atts = []): string
     {
+        $atts = shortcode_atts(
+            [
+                'limit' => '10',
+            ],
+            $atts,
+            'nevobo_uitslagen'
+        );
+
+        $limit = max(
+            1,
+            (int)$atts['limit']
+        );
+
         $matches = $this->repository->findUitslagen();
 
         if ($matches instanceof WP_Error) {
@@ -47,6 +60,14 @@ final class UitslagenShortcode
             );
         }
 
-        return $this->renderer->render($matches);
+        $matches = array_slice(
+            $matches,
+            0,
+            $limit
+        );
+
+        return $this->renderer->render(
+            $matches
+        );
     }
 }

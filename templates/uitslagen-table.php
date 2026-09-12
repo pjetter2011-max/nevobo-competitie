@@ -1,8 +1,8 @@
 <?php
 /**
- * Frontend template for displaying Nevobo match results.
+ * Frontend template voor Nevobo uitslagen.
  *
- * Available variables:
+ * Beschikbare variabelen:
  *
  * @var array $matches
  *
@@ -19,8 +19,9 @@ if (empty($matches)) : ?>
 endif;
 ?>
 
-<table class="nvcmp-table nvcmp-results-table">
-    <thead>
+<div class="nvcmp-table-wrapper">
+    <table class="nvcmp-table nvcmp-results-table">
+        <thead>
         <tr>
             <th><?php esc_html_e('Datum', 'nevobo-competitie'); ?></th>
             <th><?php esc_html_e('Tijd', 'nevobo-competitie'); ?></th>
@@ -28,16 +29,32 @@ endif;
             <th><?php esc_html_e('Uit', 'nevobo-competitie'); ?></th>
             <th><?php esc_html_e('Uitslag', 'nevobo-competitie'); ?></th>
         </tr>
-    </thead>
-    <tbody>
-    <?php foreach ($matches as $match) : ?>
-        <tr>
-            <td><?php echo esc_html($match->getDateTime()->format('d-m-Y')); ?></td>
-            <td><?php echo esc_html($match->getDateTime()->format('H:i')); ?></td>
-            <td><?php echo esc_html($match->getHomeTeam()); ?></td>
-            <td><?php echo esc_html($match->getAwayTeam()); ?></td>
-            <td><?php echo esc_html($match->getResult()); ?></td>
-        </tr>
-    <?php endforeach; ?>
-    </tbody>
-</table>
+        </thead>
+
+        <tbody>
+        <?php foreach ($matches as $match) : ?>
+            <tr>
+                <td>
+                    <?php echo esc_html($match->getDate('d-m-Y')); ?>
+                </td>
+
+                <td>
+                    <?php echo esc_html($match->getTime('H:i')); ?>
+                </td>
+
+                <td>
+                    <?php echo esc_html($match->getHomeTeam()); ?>
+                </td>
+
+                <td>
+                    <?php echo esc_html($match->getAwayTeam()); ?>
+                </td>
+
+                <td class="nvcmp-score">
+                    <?php echo esc_html($match->getResult()); ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
